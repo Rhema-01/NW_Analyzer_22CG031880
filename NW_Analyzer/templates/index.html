@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}NWAnalyzer — Global Sequence Alignment{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- ── HERO ──────────────────────────────────────────────── -->
+  <div class="hero-section text-center mb-5">
+    <div class="hero-badge mb-3">
+      <span class="badge-pill"><i class="bi bi-dna me-1"></i>Global Alignment</span>
+    </div>
+    <h1 class="hero-title">Needleman-Wunsch<br><span class="text-accent">Sequence Analyzer</span></h1>
+    <p class="hero-subtitle mx-auto">
+      Perform precise global sequence alignment on DNA, RNA, or protein sequences.
+      Visualise the scoring matrix, traceback path, and alignment statistics in real time.
+    </p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap mt-3">
+      <div class="hero-stat"><span class="stat-val">O(mn)</span><span class="stat-label">Time</span></div>
+      <div class="hero-stat"><span class="stat-val">Global</span><span class="stat-label">Alignment</span></div>
+      <div class="hero-stat"><span class="stat-val">3</span><span class="stat-label">Seq Types</span></div>
+    </div>
+  </div>
+
+  <!-- ── MAIN FORM CARD ─────────────────────────────────────── -->
+  <div class="row justify-content-center mb-5">
+    <div class="col-lg-10">
+      <div class="card analysis-card shadow-lg">
+        <div class="card-header d-flex align-items-center gap-2">
+          <i class="bi bi-sliders2 fs-5 text-accent"></i>
+          <span class="fw-semibold fs-5">Configure Alignment</span>
+        </div>
+        <div class="card-body p-4">
+
+          <!-- Alert placeholder -->
+          <div id="alertBox" class="alert d-none" role="alert"></div>
+
+          <!-- Sequence inputs -->
+          <div class="row g-4 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">
+                <i class="bi bi-1-circle text-accent me-1"></i>Sequence 1
+              </label>
+              <textarea id="seq1" class="form-control seq-input font-mono"
+                rows="4" placeholder="e.g. ATCGTACG" spellcheck="false"></textarea>
+              <div class="d-flex justify-content-between mt-1">
+                <small class="text-muted">Paste or type your first sequence</small>
+                <small class="seq-counter text-muted" id="counter1">0 bp</small>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">
+                <i class="bi bi-2-circle text-accent me-1"></i>Sequence 2
+              </label>
+              <textarea id="seq2" class="form-control seq-input font-mono"
+                rows="4" placeholder="e.g. ATCGTA" spellcheck="false"></textarea>
+              <div class="d-flex justify-content-between mt-1">
+                <small class="text-muted">Paste or type your second sequence</small>
+                <small class="seq-counter text-muted" id="counter2">0 bp</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Parameters row -->
+          <div class="row g-3 mb-4 align-items-end">
+            <div class="col-sm-6 col-md-3">
+              <label class="form-label fw-semibold">Sequence Type</label>
+              <select id="seqType" class="form-select">
+                <option value="dna">DNA (A T C G)</option>
+                <option value="rna">RNA (A U C G)</option>
+                <option value="protein">Protein (AA)</option>
+              </select>
+            </div>
+            <div class="col-sm-6 col-md-3">
+              <label class="form-label fw-semibold">
+                <span class="score-dot match-dot"></span>Match Score
+              </label>
+              <input type="number" id="matchScore" class="form-control" value="1" min="-20" max="20"/>
+            </div>
+            <div class="col-sm-6 col-md-3">
+              <label class="form-label fw-semibold">
+                <span class="score-dot mismatch-dot"></span>Mismatch Penalty
+              </label>
+              <input type="number" id="mismatchScore" class="form-control" value="-1" min="-20" max="0"/>
+            </div>
+            <div class="col-sm-6 col-md-3">
+              <label class="form-label fw-semibold">
+                <span class="score-dot gap-dot"></span>Gap Penalty
+              </label>
+              <input type="number" id="gapScore" class="form-control" value="-2" min="-20" max="0"/>
+            </div>
+          </div>
+
+          <!-- Sample sequences -->
+          <div class="mb-4">
+            <small class="text-muted fw-semibold me-2">Quick samples:</small>
+            <button class="btn btn-xs btn-outline-secondary me-1" onclick="loadSample('dna')">DNA</button>
+            <button class="btn btn-xs btn-outline-secondary me-1" onclick="loadSample('rna')">RNA</button>
+            <button class="btn btn-xs btn-outline-secondary" onclick="loadSample('protein')">Protein</button>
+          </div>
+
+          <!-- Action buttons -->
+          <div class="d-flex gap-3 flex-wrap">
+            <button class="btn btn-primary btn-analyze px-4" id="analyzeBtn" onclick="runAnalysis()">
+              <span id="btnText"><i class="bi bi-play-fill me-2"></i>Analyze Sequences</span>
+              <span id="btnSpinner" class="d-none">
+                <span class="spinner-border spinner-border-sm me-2"></span>Analyzing…
+              </span>
+            </button>
+            <button class="btn btn-outline-secondary" onclick="resetForm()">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RESULTS SECTION (injected by JS) ───────────────────── -->
+  <div id="resultsContainer"></div>
+
+  <!-- ── INFO CARDS ─────────────────────────────────────────── -->
+  <div class="row g-4 mb-5" id="infoCards">
+    <div class="col-md-4">
+      <div class="card info-card h-100">
+        <div class="card-body text-center p-4">
+          <div class="info-icon mb-3"><i class="bi bi-grid-3x3-gap"></i></div>
+          <h5 class="fw-bold">Scoring Matrix</h5>
+          <p class="text-muted small">Dynamic programming matrix filled with optimal scores at each position, visualised with the traceback path highlighted.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card info-card h-100">
+        <div class="card-body text-center p-4">
+          <div class="info-icon mb-3"><i class="bi bi-arrow-return-right"></i></div>
+          <h5 class="fw-bold">Traceback</h5>
+          <p class="text-muted small">The optimal alignment path traced from the bottom-right cell back to the origin, determining insertions, deletions and substitutions.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card info-card h-100">
+        <div class="card-body text-center p-4">
+          <div class="info-icon mb-3"><i class="bi bi-bar-chart-line"></i></div>
+          <h5 class="fw-bold">Statistics</h5>
+          <p class="text-muted small">Detailed breakdown of matches, mismatches, gaps and percentage identity to quantify alignment quality at a glance.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const SAMPLES = {
+  dna:     { s1: "ATCGTACGATCG", s2: "ATCGTA",     type: "dna" },
+  rna:     { s1: "AUCGUACG",     s2: "AUCGUA",     type: "rna" },
+  protein: { s1: "HEAGAWGHEE",   s2: "PAWHEAE",    type: "protein" },
+};
+function loadSample(type) {
+  const s = SAMPLES[type];
+  document.getElementById("seq1").value = s.s1;
+  document.getElementById("seq2").value = s.s2;
+  document.getElementById("seqType").value = s.type;
+  updateCounters();
+}
+</script>
+{% endblock %}

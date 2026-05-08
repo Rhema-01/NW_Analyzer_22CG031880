@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}About — NWAnalyzer{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+
+      <div class="hero-section text-center mb-5">
+        <div class="hero-badge mb-3">
+          <span class="badge-pill"><i class="bi bi-book me-1"></i>Algorithm</span>
+        </div>
+        <h1 class="hero-title">About <span class="text-accent">Needleman-Wunsch</span></h1>
+        <p class="hero-subtitle mx-auto">The foundational algorithm for global sequence alignment in bioinformatics.</p>
+      </div>
+
+      <!-- Origin -->
+      <div class="card analysis-card shadow mb-4">
+        <div class="card-header"><i class="bi bi-clock-history me-2 text-accent"></i>Historical Background</div>
+        <div class="card-body p-4">
+          <p>The Needleman-Wunsch algorithm was published in 1970 by <strong>Saul B. Needleman</strong> and <strong>Christian D. Wunsch</strong> in the paper <em>"A general method applicable to the search for similarities in the amino acid sequence of two proteins"</em> in the Journal of Molecular Biology.</p>
+          <p class="mb-0">It was one of the first applications of <strong>dynamic programming</strong> to biological sequence comparison and remains a cornerstone of modern bioinformatics.</p>
+        </div>
+      </div>
+
+      <!-- How it works -->
+      <div class="card analysis-card shadow mb-4">
+        <div class="card-header"><i class="bi bi-cpu me-2 text-accent"></i>How It Works</div>
+        <div class="card-body p-4">
+          <div class="row g-4">
+            <div class="col-md-4 text-center">
+              <div class="step-circle">1</div>
+              <h6 class="fw-bold mt-2">Initialisation</h6>
+              <p class="small text-muted">Create an (n+1) × (m+1) matrix. Fill the first row and column with cumulative gap penalties.</p>
+            </div>
+            <div class="col-md-4 text-center">
+              <div class="step-circle">2</div>
+              <h6 class="fw-bold mt-2">Matrix Fill</h6>
+              <p class="small text-muted">For each cell, compute the maximum of: diagonal (match/mismatch), left (gap in seq1), up (gap in seq2).</p>
+            </div>
+            <div class="col-md-4 text-center">
+              <div class="step-circle">3</div>
+              <h6 class="fw-bold mt-2">Traceback</h6>
+              <p class="small text-muted">Start from the bottom-right cell and follow pointers back to (0,0) to reconstruct the optimal alignment.</p>
+            </div>
+          </div>
+
+          <div class="mt-4 p-3 formula-box rounded">
+            <div class="fw-semibold mb-2 text-accent">Recurrence Relation</div>
+            <code class="d-block">F(i,j) = max(</code>
+            <code class="d-block ps-4">F(i-1, j-1) + s(a<sub>i</sub>, b<sub>j</sub>),  <span class="text-muted">← diagonal</span></code>
+            <code class="d-block ps-4">F(i-1, j)   + gap,               <span class="text-muted">← up (gap in seq2)</span></code>
+            <code class="d-block ps-4">F(i,   j-1) + gap                <span class="text-muted">← left (gap in seq1)</span></code>
+            <code class="d-block">)</code>
+          </div>
+        </div>
+      </div>
+
+      <!-- Complexity -->
+      <div class="card analysis-card shadow mb-4">
+        <div class="card-header"><i class="bi bi-graph-up me-2 text-accent"></i>Complexity</div>
+        <div class="card-body p-4">
+          <div class="row text-center g-3">
+            <div class="col-4">
+              <div class="complexity-box">
+                <div class="complexity-val">O(mn)</div>
+                <div class="complexity-label">Time</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="complexity-box">
+                <div class="complexity-val">O(mn)</div>
+                <div class="complexity-label">Space</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="complexity-box">
+                <div class="complexity-val">Global</div>
+                <div class="complexity-label">Scope</div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-3 mb-0 text-muted small">Where <strong>m</strong> and <strong>n</strong> are the lengths of the two input sequences. The algorithm guarantees finding the globally optimal alignment.</p>
+        </div>
+      </div>
+
+      <!-- Scoring -->
+      <div class="card analysis-card shadow mb-5">
+        <div class="card-header"><i class="bi bi-calculator me-2 text-accent"></i>Scoring Parameters</div>
+        <div class="card-body p-4">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="param-card match-card p-3 rounded">
+                <h6 class="fw-bold"><span class="score-dot match-dot"></span>Match Score</h6>
+                <p class="small mb-0">Positive reward added when two aligned residues are identical. Common value: <strong>+1</strong> or <strong>+2</strong>.</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="param-card mismatch-card p-3 rounded">
+                <h6 class="fw-bold"><span class="score-dot mismatch-dot"></span>Mismatch Penalty</h6>
+                <p class="small mb-0">Negative penalty for aligning non-identical residues. Common value: <strong>-1</strong> or <strong>-3</strong>.</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="param-card gap-card p-3 rounded">
+                <h6 class="fw-bold"><span class="score-dot gap-dot"></span>Gap Penalty</h6>
+                <p class="small mb-0">Negative penalty for introducing a gap (insertion/deletion). Common value: <strong>-2</strong> or <strong>-8</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mb-5">
+        <a href="/" class="btn btn-primary btn-analyze px-5">
+          <i class="bi bi-play-fill me-2"></i>Try the Analyzer
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
